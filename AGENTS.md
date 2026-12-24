@@ -1,0 +1,2 @@
+# Media production workflow
+Use approved source footage and scripts. Transcribe with faster-whisper, create graphics with HyperFrames or Remotion, assemble with FFmpeg, inspect rendered frames with Playwright. Check caption accuracy, clipping, audio levels and export dimensions. Require human approval before publishing. Never commit secrets or private footage. Do not claim rendering or installation succeeded without evidence.
