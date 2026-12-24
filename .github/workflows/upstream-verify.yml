@@ -1,0 +1,44 @@
+name: Upstream integration checks
+on:
+  push:
+    paths:
+      - '.github/workflows/upstream-verify.yml'
+      - 'integrations/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hyperframes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          mkdir -p /tmp/hf && cd /tmp/hf
+          npm install --save-exact hyperframes
+          npm ls hyperframes
+          ./node_modules/.bin/hyperframes --help
+  moneyprinterturbo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: |
+          python -m venv /tmp/mpt
+          /tmp/mpt/bin/pip install mpt
+          /tmp/mpt/bin/pip show mpt
+          /tmp/mpt/bin/pip check
+          /tmp/mpt/bin/mpt cli --help
+  openvideo-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          git ls-remote https://github.com/Bomx/OpenVideo.git HEAD
+          echo 'Reference availability only; installation blocked pending license review.'
