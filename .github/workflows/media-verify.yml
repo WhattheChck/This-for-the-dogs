@@ -1,0 +1,40 @@
+name: Media engine verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install core dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m venv .venv
+          .venv/bin/pip install faster-whisper
+          npm install hyperframes remotion @remotion/cli playwright
+          npx playwright install --with-deps chromium
+      - name: Verify tools
+        run: bash verify.sh
+      - name: Test video export
+        run: |
+          mkdir -p output
+          ffmpeg -f lavfi -i color=c=black:s=720x1280:r=30 -t 2 -c:v libx264 -pix_fmt yuv420p output/smoke.mp4
+          ffprobe -v error -show_format output/smoke.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: media-smoke-test
+          path: output/smoke.mp4
